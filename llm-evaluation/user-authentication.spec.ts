@@ -73,7 +73,7 @@ class InventoryPage {
     await usernameElement.click();
     const logoutLink = this.page.getByRole('link', { name: /logout/i });
     await expect(logoutLink).toBeVisible();
-    return await this.page.getByTestId('username').textContent() || '';
+    return await this.page.locator('.bm-item.menu-item').first().textContent() || '';
   }
 
   async logout(): Promise<void> {
@@ -86,14 +86,21 @@ class InventoryPage {
   }
 
   async getCartBadgeCount(): Promise<string | null> {
-    const badge = this.page.getByTestId('shopping-cart-badge');
+    const cartLink = this.page.getByRole('link', { name: /shopping cart/i });
+    const badge = cartLink.locator('span');
     if (await badge.isVisible())
       return await badge.textContent();
     return null;
   }
 
   async isCartBadgeVisible(): Promise<boolean> {
-    return this.page.getByTestId('shopping-cart-badge').isVisible();
+    const cartLink = this.page.getByRole('link', { name: /shopping cart/i });
+    const badge = cartLink.locator('span');
+    return badge.isVisible();
+  }
+
+  getCartLink(): ReturnType<Page['getByRole']> {
+    return this.page.getByRole('link', { name: /shopping cart/i });
   }
 }
 
@@ -103,6 +110,17 @@ class InventoryPage {
 test.describe('用户认证测试', () => {
   let loginPage: LoginPage;
   let inventoryPage: InventoryPage;
+  let testStartTime: number;
+
+  test.beforeAll(async () => {
+    testStartTime = Date.now();
+    console.log(`测试套件开始执行: ${new Date(testStartTime).toISOString()}`);
+  });
+
+  test.afterAll(async () => {
+    const duration = Date.now() - testStartTime;
+    console.log(`测试套件执行完成，总耗时: ${duration}ms`);
+  });
 
   test.beforeEach(async ({ page }) => {
     loginPage = new LoginPage(page);
@@ -129,7 +147,7 @@ test.describe('用户认证测试', () => {
 
       await test.step('验证页面元素正确显示', async () => {
         await expect(page.getByRole('button', { name: /open menu/i })).toBeVisible();
-        await expect(page.getByTestId('shopping-cart-link')).toBeVisible();
+        await expect(inventoryPage.getCartLink()).toBeVisible();
       });
     } catch (error) {
       const errorMessage = error instanceof Error ? error.message : String(error);
@@ -197,6 +215,18 @@ test.describe('用户认证测试', () => {
  * 测试套件：多用户会话管理
  */
 test.describe('多用户会话测试', () => {
+  let testStartTime: number;
+
+  test.beforeAll(async () => {
+    testStartTime = Date.now();
+    console.log(`多用户会话测试套件开始: ${new Date(testStartTime).toISOString()}`);
+  });
+
+  test.afterAll(async () => {
+    const duration = Date.now() - testStartTime;
+    console.log(`多用户会话测试套件完成，总耗时: ${duration}ms`);
+  });
+
   /**
    * 场景3: 多用户测试
    * 注册并登录3个不同用户，验证会话独立和数据隔离
@@ -233,8 +263,9 @@ test.describe('多用户会话测试', () => {
 
       await test.step('验证每个用户会话独立', async () => {
         for (const session of userSessions) {
+          const inventoryPage = new InventoryPage(session.page);
           await expect(session.page.getByRole('button', { name: /open menu/i })).toBeVisible();
-          await expect(session.page.getByTestId('shopping-cart-link')).toBeVisible();
+          await expect(inventoryPage.getCartLink()).toBeVisible();
         }
       });
 
@@ -269,6 +300,18 @@ test.describe('多用户会话测试', () => {
  * 测试套件：用户注册模拟
  */
 test.describe('用户注册模拟', () => {
+  let testStartTime: number;
+
+  test.beforeAll(async () => {
+    testStartTime = Date.now();
+    console.log(`用户注册模拟测试套件开始: ${new Date(testStartTime).toISOString()}`);
+  });
+
+  test.afterAll(async () => {
+    const duration = Date.now() - testStartTime;
+    console.log(`用户注册模拟测试套件完成，总耗时: ${duration}ms`);
+  });
+
   /**
    * 场景5: 用户注册模拟
    * 模拟新用户注册和自动登录流程
@@ -321,6 +364,18 @@ test.describe('用户注册模拟', () => {
  * 测试套件：并发登录测试
  */
 test.describe('并发登录测试', () => {
+  let testStartTime: number;
+
+  test.beforeAll(async () => {
+    testStartTime = Date.now();
+    console.log(`并发登录测试套件开始: ${new Date(testStartTime).toISOString()}`);
+  });
+
+  test.afterAll(async () => {
+    const duration = Date.now() - testStartTime;
+    console.log(`并发登录测试套件完成，总耗时: ${duration}ms`);
+  });
+
   /**
    * 场景6: 并发登录测试
    * 验证系统处理多个同时登录请求
